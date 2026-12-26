@@ -1,8 +1,8 @@
 from fastapi import APIRouter
 
-from app.domains.sentinel.organizations.routes import router as organizations_router
-from app.domains.sentinel.assets.routes import router as assets_router
-from app.domains.sentinel.findings.routes import router as findings_router
+from app.domains.sentinel.organizations.router import router as organizations_router
+from app.domains.sentinel.assets.router import router as assets_router
+from app.domains.sentinel.findings.router import router as findings_router
 
 router = APIRouter(
     prefix="/sentinel/v1",
