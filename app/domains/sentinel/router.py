@@ -9,5 +9,3 @@ router = APIRouter(
 )
 
 router.include_router(organizations_router)
-router.include_router(assets_router)
-router.include_router(findings_router)
