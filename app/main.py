@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 
-from app.domains.sentinel.routes import router as sentinel_router
+from app.domains.sentinel.router import router as sentinel_router
 
 
 app = FastAPI(

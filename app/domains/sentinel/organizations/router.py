@@ -1,4 +1,4 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from sqlalchemy import text
 from sqlalchemy.engine import Connection
 from app.db.connection import get_db
@@ -26,7 +26,7 @@ def get_organizations(db: Connection = Depends(get_db)):
             "name": row.name
         })
 
-    return dict(organizations)
+    return organizations
 
 
 

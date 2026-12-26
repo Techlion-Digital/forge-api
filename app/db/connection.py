@@ -2,7 +2,7 @@ from sqlalchemy import create_engine, URL
 from app.core import config
 
 database_url = URL.create(
-    "postgresql",
+    "postgresql+psycopg",
     username=config.DB_USER,
     password=config.DB_PASSWORD,
     host=config.DB_HOST,
