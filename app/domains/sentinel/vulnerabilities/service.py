@@ -52,6 +52,7 @@ def _fetch_findings(db: Connection):
             f.finding_status,
             f.finding_created_at,
             f.finding_updated_at,
+            f.finding_resolved_at,
             a.organization_id,
             o.name AS organization_name
         FROM findings f
@@ -77,9 +78,8 @@ def get_security_posture(db: Connection, days: int = 90) -> dict:
             if created > cursor:
                 continue
 
-            status = finding["finding_status"]
-            updated = _as_date(finding["finding_updated_at"])
-            if status == "Resolved" and updated <= cursor:
+            resolved_at = finding["finding_resolved_at"]
+            if resolved_at is not None and _as_date(resolved_at) <= cursor:
                 continue
 
             severity = _severity_key(finding["finding_severity"])
@@ -157,8 +157,8 @@ def get_discovery_vs_remediation(db: Connection, days: int = 90) -> dict:
                 periods[week]["discovered"] += 1
                 discovered_total += 1
 
-        if finding["finding_status"] == "Resolved":
-            resolved_on = _as_date(finding["finding_updated_at"])
+        if finding["finding_resolved_at"] is not None:
+            resolved_on = _as_date(finding["finding_resolved_at"])
             if start <= resolved_on <= end:
                 week = _week_start(resolved_on)
                 if week in periods:
