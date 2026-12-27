@@ -109,6 +109,21 @@ def create_finding(db: Connection, payload: dict) -> dict:
     return finding_payload(row)
 
 
+def delete_finding(db: Connection, finding_id: int) -> dict:
+    row = db.execute(
+        text(f"""
+            DELETE FROM findings
+            WHERE id = :finding_id
+            RETURNING {FINDING_COLUMNS}
+        """),
+        {"finding_id": finding_id},
+    ).mappings().first()
+    if not row:
+        raise HTTPException(status_code=404, detail="Finding not found")
+    db.commit()
+    return finding_payload(row)
+
+
 def update_finding(db: Connection, finding_id: int, payload: dict) -> dict:
     current = db.execute(
         text(f"""

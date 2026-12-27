@@ -28,3 +28,8 @@ def post_finding(payload: FindingCreate, db: Connection = Depends(get_db)):
 @router.patch("/{finding_id}")
 def patch_finding(finding_id: int, payload: FindingUpdate, db: Connection = Depends(get_db)):
     return service.update_finding(db, finding_id, payload.model_dump(exclude_none=True))
+
+
+@router.delete("/{finding_id}")
+def delete_finding(finding_id: int, db: Connection = Depends(get_db)):
+    return service.delete_finding(db, finding_id)

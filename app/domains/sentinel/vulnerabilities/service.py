@@ -223,6 +223,67 @@ def get_organizations_by_exposure(db: Connection) -> dict:
     return {"organizations": ranked}
 
 
+def get_exposure(db: Connection, days: int | None = None) -> dict:
+    findings = _fetch_findings(db)
+    end = date.today()
+    if days is None:
+        created_dates = [_as_date(finding["finding_created_at"]) for finding in findings]
+        start = min(created_dates) if created_dates else end
+        range_days = (end - start).days + 1
+    else:
+        range_days = _clamp_days(days)
+        start = end - timedelta(days=range_days - 1)
+
+    counts: dict[date, dict[str, int]] = {}
+    cursor = start
+    while cursor <= end:
+        counts[cursor] = _empty_severity_counts()
+        cursor += timedelta(days=1)
+
+    for finding in findings:
+        created = _as_date(finding["finding_created_at"])
+        if created < start or created > end:
+            continue
+        severity = _severity_key(finding["finding_severity"])
+        if severity in counts[created]:
+            counts[created][severity] += 1
+
+    series = [
+        {"date": day.isoformat(), **values}
+        for day, values in counts.items()
+    ]
+    return {"days": range_days, "series": series}
+
+
+def get_active_vulnerabilities(db: Connection) -> dict:
+    query = text("""
+        SELECT
+            f.id,
+            f.finding_type,
+            f.finding_description,
+            f.finding_severity,
+            f.finding_status,
+            f.finding_created_at
+        FROM findings f
+        WHERE f.finding_status IN ('Open', 'In Progress')
+        ORDER BY f.finding_created_at DESC, f.id DESC
+    """)
+    rows = db.execute(query).mappings().all()
+    items = []
+    for row in rows:
+        description = (row["finding_description"] or "").strip()
+        items.append({
+            "id": row["id"],
+            "name": description or row["finding_type"],
+            "severity": _severity_key(row["finding_severity"]),
+            "status": row["finding_status"],
+            "createdAt": row["finding_created_at"].isoformat()
+            if hasattr(row["finding_created_at"], "isoformat")
+            else str(row["finding_created_at"]),
+        })
+    return {"total": len(items), "items": items}
+
+
 def get_vulnerability_aging(db: Connection) -> dict:
     findings = _fetch_findings(db)
     today = date.today()
