@@ -1,6 +1,7 @@
 services:
   api:
     container_name: forge-api
+    restart: unless-stopped
     build:
       context: .
       dockerfile: Dockerfile
